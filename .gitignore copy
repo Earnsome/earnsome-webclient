@@ -1,0 +1,6 @@
+# Ignore the following files, folders, deps
+backend
+*/backend
+../backend
+env
+node_modules
