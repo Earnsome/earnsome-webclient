@@ -1,35 +1,51 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [message, setMessage] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const name = e.target.name.value;
+    const email = e.target.email.value;
+
+    try {
+      const res = await fetch("http://localhost:3000/waitlist", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, email })
+      });
+
+      const data = await res.json();
+      setMessage(data.message);
+    } catch (err) {
+      setMessage("Something went wrong");
+    }
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vitejs.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
+    <div className="container">
+      <img src="/earnLogo.png" alt="company logo"  className="logo"/>
+      <img src="/earnLogo.png" alt="company logo"  className="float"/>
+      <h1>Earnsome</h1>
+      <p>Fractional Real Estate Investing — Coming Soon</p>
+
+      <form onSubmit={handleSubmit}>
+        <input name="name" type="text" placeholder="Your name" required />
+        <input name="email" type="email" placeholder="Your email" required />
+        <button type="submit">Join Waitlist</button>
+      </form>
+
+      <p className="message">{message}</p>
+
+      <p className="disclaimer">
+        EarnSome is currently under development and does not provide financial services.
       </p>
-    </>
-  )
+    </div>
+  );
 }
 
-export default App
+export default App;
