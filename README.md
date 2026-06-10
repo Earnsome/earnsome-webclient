@@ -13,6 +13,14 @@ The landing page allows users to:
 - Get stored in the backend database
 
 
+## 🌐 Live Demo
+Click here to view the live application:
+
+👉 https://earnsome-webclient.onrender.com
+
+## 📡 Backend API
+https://earnsome-landingpage-server.onrender.com
+
 ## Tech Stack
 
 - React (Vite)
