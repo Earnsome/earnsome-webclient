@@ -1,26 +1,62 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import "./App.css";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
+// 🌍 Load saved language or default to English
+const savedLang = localStorage.getItem("lang") || "en";
+
 function App() {
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      setMouse({
-        x: e.clientX,
-        y: e.clientY,
-      });
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
-
-
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [lang, setLang] = useState(savedLang);
 
+  // 🌍 Translation object
+  const t = {
+    en: {
+      title: "Invest in Real Estate.<br />Without Buying Property.",
+      subtitle:
+        "Earnsome lets you invest fractionally in real estate opportunities and build passive income with lower capital requirements.",
+      join: "Join the Waitlist",
+      name: "Full name",
+      email: "Email address",
+      button: "Get Early Access",
+      how: "How It Works",
+      step1: "Sign Up",
+      step2: "Invest Fractionally",
+      step3: "Earn Returns",
+      footer:
+        "Earnsome is under development. Not yet a regulated financial service.",
+      banner: "This platform is under development! Sign Up Now!",
+    },
+
+    sv: {
+      title: "Investera i fastigheter.<br />Utan att köpa en bostad.",
+      subtitle:
+        "Earnsome låter dig investera fraktionellt i fastigheter och bygga passiv inkomst med lägre kapital.",
+      join: "Gå med i väntelistan",
+      name: "Fullständigt namn",
+      email: "E-postadress",
+      button: "Få tidig åtkomst",
+      how: "Så fungerar det",
+      step1: "Registrera dig",
+      step2: "Investera fraktionellt",
+      step3: "Få avkastning",
+      footer:
+        "Earnsome är under utveckling och är inte en reglerad finansiell tjänst.",
+      banner: "Plattformen är under utveckling! Registrera dig nu!",
+    },
+  };
+
+  // 🌍 Handle language switch
+  const switchLang = () => {
+    const newLang = lang === "en" ? "sv" : "en";
+    setLang(newLang);
+    localStorage.setItem("lang", newLang);
+  };
+
+  // 📩 Submit waitlist form
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -29,7 +65,7 @@ function App() {
     const email = e.target.email.value;
 
     try {
-      const res = await fetch("http://localhost:3000/api/waitlist", {
+      const res = await fetch(`${API_URL}/api/waitlist`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -53,26 +89,32 @@ function App() {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
     >
-      {/* Floating Logos */}
+      {/* 🌟 Floating Background */}
       <div className="floating-bg">
-        <img src="/earnLogo.png" className="float float-1" alt="bg logo" />
-        <img src="/earnLogo.png" className="float float-2" alt="bg logo" />
-        <img src="/earnLogo.png" className="float float-3" alt="bg logo" />
+        <img src="/earnLogo.png" className="float float-1" alt="" />
+        <img src="/earnLogo.png" className="float float-2" alt="" />
+        <img src="/earnLogo.png" className="float float-3" alt="" />
       </div>
-      
+
       {/* NAV */}
       <motion.nav
         className="nav"
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.4 }}
       >
         <div className="brand">
           <img src="/earnLogo.png" alt="Earnsome" />
           <span>Earnsome</span>
         </div>
 
-        <button className="nav-btn">Launching Soon</button>
+        <div style={{ display: "flex", gap: "10px" }}>
+          <button className="nav-btn">Launching Soon</button>
+
+          {/* 🌍 Language Toggle */}
+          <button className="nav-btn" onClick={switchLang}>
+            {lang === "en" ? "🇸🇪 Svenska" : "🇬🇧 English"}
+          </button>
+        </div>
       </motion.nav>
 
       {/* HERO */}
@@ -82,17 +124,10 @@ function App() {
           className="hero-left"
           initial={{ x: -50, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
-          transition={{ duration: 0.6 }}
         >
-          <h1>
-            Invest in Real Estate.<br />
-            Without Buying Property.
-          </h1>
+          <h1 dangerouslySetInnerHTML={{ __html: t[lang].title }} />
 
-          <p>
-            Earnsome lets you invest fractionally in real estate opportunities
-            and build passive income with lower capital requirements.
-          </p>
+          <p>{t[lang].subtitle}</p>
 
           <div className="badge-row">
             <span>📊 Fractional Investing</span>
@@ -106,34 +141,24 @@ function App() {
           className="hero-right"
           initial={{ x: 50, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
-          transition={{ duration: 0.6 }}
         >
-          <motion.div
-            className="card"
-            whileHover={{ scale: 1.02 }}
-            transition={{ type: "spring", stiffness: 200 }}
-          >
+          <motion.div className="card" whileHover={{ scale: 1.02 }}>
             <div className="responsive-image">
-              <img className="logo-contained" src="/earnLogo.png" alt="Earnsome logo" />
+              <img
+                className="logo-contained"
+                src="/earnLogo.png"
+                alt="Earnsome"
+              />
             </div>
-            <h2>Join the Waitlist</h2>
+
+            <h2>{t[lang].join}</h2>
 
             <form onSubmit={handleSubmit}>
-              <input
-                name="name"
-                type="text"
-                placeholder="Full name"
-                required
-              />
-              <input
-                name="email"
-                type="email"
-                placeholder="Email address"
-                required
-              />
+              <input name="name" placeholder={t[lang].name} required />
+              <input name="email" placeholder={t[lang].email} required />
 
               <button type="submit" disabled={loading}>
-                {loading ? "Joining..." : "Get Early Access"}
+                {loading ? "Joining..." : t[lang].button}
               </button>
             </form>
 
@@ -145,71 +170,40 @@ function App() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="section ">
-        <h2>How It Works</h2>
+      <section className="section">
+        <h2>{t[lang].how}</h2>
 
-        <motion.div
-          className="grid"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={{
-            hidden: {},
-            visible: {
-              transition: {
-                staggerChildren: 0.15,
-              },
-            },
-          }}
-        >
-          <motion.div
-            className="box"
-            variants={{
-              hidden: { opacity: 0, y: 30 },
-              visible: { opacity: 1, y: 0 },
-            }}
-          >
-            <h3>1. Sign Up</h3>
+        <div className="grid">
+          <div className="box">
+            <h3>{t[lang].step1}</h3>
             <p>Join the waitlist and get early access.</p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            className="box"
-            variants={{
-              hidden: { opacity: 0, y: 30 },
-              visible: { opacity: 1, y: 0 },
-            }}
-          >
-            <h3>2. Invest Fractionally</h3>
+          <div className="box">
+            <h3>{t[lang].step2}</h3>
             <p>Put small amounts into real estate assets.</p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            className="box"
-            variants={{
-              hidden: { opacity: 0, y: 30 },
-              visible: { opacity: 1, y: 0 },
-            }}
-          >
-            <h3>3. Earn Returns</h3>
+          <div className="box">
+            <h3>{t[lang].step3}</h3>
             <p>Receive passive income from investments.</p>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </section>
 
+      {/* BANNER */}
       <section>
-        {/* LOGO INSIDE CARD */}
         <div className="css-banner">
-          <div className="banner-text">This platform is under development! <img src="/earnLogo.png" className="emoji" /> Sign Up Now ! </div>
+          <div className="banner-text">
+            {t[lang].banner}
+            <img src="/earnLogo.png" className="emoji" alt="" />
+          </div>
         </div>
-
       </section>
 
       {/* FOOTER */}
       <footer className="footer">
-        <p>
-          Earnsome is under development. Not yet a regulated financial service.
-        </p>
+        <p>{t[lang].footer}</p>
       </footer>
     </motion.div>
   );
