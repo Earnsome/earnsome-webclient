@@ -45,13 +45,15 @@ body {
   border: none;
   padding: 10px 16px;
   color: white;
+  background-color: #378540;
+
   border-radius: 8px;
   cursor: pointer;
 }
 
 /* HERO */
 
-logo-contained{
+logo-contained {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -132,9 +134,9 @@ logo-contained{
   justify-content: center;
 }
 
-  .hero-right img {
-    width: 75%;
-  }
+.hero-right img {
+  width: 75%;
+}
 
 .card {
   background: #111827;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import "./App.css";
+import "./index.css";
 import { translations } from "./locales/translations";
 
 const API_URL = import.meta.env.VITE_API_URL;
